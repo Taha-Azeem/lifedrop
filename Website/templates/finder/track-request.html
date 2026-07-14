@@ -1,0 +1,139 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Track Request | LifeDrop — Every Drop Gives Hope.</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+    <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/lifedrop-enhancements.css' %}" />
+    <script defer src="{% static 'js/app.js' %}"></script>
+    <script>
+      (function() {
+        if (localStorage.getItem("theme") === "light") {
+          document.documentElement.classList.add("light-theme");
+        }
+      })();
+    </script>
+      
+  </head>
+  <body
+    class="dashboard-page"
+    data-root="/"
+    data-role="finder"
+    data-page="finder-track"
+    data-page-title="Track Request"
+    data-page-description="Follow the request timeline from intake to donor matching and fulfillment."
+  >
+    <div class="dashboard-shell">
+      <aside class="sidebar" data-dashboard-sidebar></aside>
+
+      <div class="dashboard-main">
+        <div data-dashboard-topbar></div>
+
+        <main class="dashboard-content">
+          <section class="track-grid" data-track-board data-initial-stage="2">
+            <article class="panel fade-up">
+              <div class="panel-head">
+                <div>
+                  <span class="eyebrow"><i class="fa-solid fa-route"></i> Live request timeline</span>
+                  <h2>{% if blood_request %}Request #{{ blood_request.request_id }} - {{ blood_request.get_status_display }}{% else %}No request found{% endif %}</h2>
+                  <p>{% if blood_request %}{{ blood_request.blood_group.blood_group_name }} | {{ blood_request.city.city_name }} | {{ blood_request.request_date|date:"M d, Y" }}{% else %}Create a request first{% endif %}</p>
+                </div>
+                <span class="status-badge neutral" data-stage-badge><i class="fa-solid fa-signal"></i> Matching donor</span>
+              </div>
+
+              <div class="stage-buttons" style="margin-bottom: 1.2rem;">
+                <button class="stage-button" type="button" data-stage-value="0">Pending</button>
+                <button class="stage-button" type="button" data-stage-value="1">Screening</button>
+                <button class="stage-button" type="button" data-stage-value="2">Matching donor</button>
+                <button class="stage-button" type="button" data-stage-value="3">Fulfilled</button>
+              </div>
+
+              <div class="timeline">
+                <div class="timeline-step" data-step-index="0">
+                  <div class="timeline-icon"><i class="fa-solid fa-file-medical"></i></div>
+                  <div class="timeline-card">
+                    <strong>Request submitted</strong>
+                    <p>{% if blood_request %}Submitted by {{ blood_request.finder.user.name }} for {{ blood_request.blood_group.blood_group_name }} blood.{% else %}No request timeline available.{% endif %}</p>
+                  </div>
+                </div>
+                <div class="timeline-step" data-step-index="1">
+                  <div class="timeline-icon"><i class="fa-solid fa-stethoscope"></i></div>
+                  <div class="timeline-card">
+                    <strong>Medical screening check</strong>
+                    <p>{% if blood_request %}Current priority is {{ blood_request.get_urgency_level_display }} and status is {{ blood_request.get_status_display }}.{% else %}Waiting for request data.{% endif %}</p>
+                  </div>
+                </div>
+                <div class="timeline-step" data-step-index="2">
+                  <div class="timeline-icon"><i class="fa-solid fa-user-group"></i></div>
+                  <div class="timeline-card">
+                    <strong>Nearby donor matching</strong>
+                    <p>{{ blood_request.message|default:"Donor matching details will appear after status updates." }}</p>
+                  </div>
+                </div>
+                <div class="timeline-step" data-step-index="3">
+                  <div class="timeline-icon"><i class="fa-solid fa-handshake-angle"></i></div>
+                  <div class="timeline-card">
+                    <strong>Fulfillment</strong>
+                    <p>Matched units delivered to the hospital and request closed with final status notes.</p>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article class="panel fade-up delay-1">
+              <div class="panel-head">
+                <div>
+                  <span class="eyebrow"><i class="fa-solid fa-ambulance"></i> Emergency context</span>
+                  <h2>Current coordination summary</h2>
+                  <p>Use this side panel for route planning, contact visibility, and escalation cues.</p>
+                </div>
+              </div>
+
+              <div class="drive-card">
+                <img
+                  src="https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=900&q=80"
+                  alt="Blood bank operations team"
+                />
+                <h3>Primary receiving site</h3>
+                <p class="muted">{% if blood_request %}{{ blood_request.city.city_name }} | {{ blood_request.finder.emergency_contact_phone|default:"Contact pending" }}{% else %}No location loaded{% endif %}</p>
+              </div>
+
+              <div class="request-list" style="margin-top: 1rem;">
+                <div class="request-list-item">
+                  <div>
+                    <strong>Assigned blood bank</strong>
+                    <div class="muted">{% if blood_request.admin %}{{ blood_request.admin.name }}{% else %}Admin assignment pending{% endif %}</div>
+                  </div>
+                  <span class="status-badge success"><i class="fa-solid fa-hospital"></i> Ready</span>
+                </div>
+                <div class="request-list-item">
+                  <div>
+                    <strong>Emergency transport</strong>
+                    <div class="muted">Ambulance lane and cold box requested</div>
+                  </div>
+                  <span class="status-badge warning"><i class="fa-solid fa-truck-medical"></i> In progress</span>
+                </div>
+                <div class="request-list-item">
+                  <div>
+                    <strong>Last update</strong>
+                    <div class="muted">{{ blood_request.request_date|date:"M d, Y"|default:"No timestamp" }}</div>
+                  </div>
+                  <span class="status-badge neutral"><i class="fa-solid fa-clock-rotate-left"></i> Recent</span>
+                </div>
+              </div>
+            </article>
+          </section>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>
+
+
+
+
+
+

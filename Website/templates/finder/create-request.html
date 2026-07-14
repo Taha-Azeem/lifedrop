@@ -1,0 +1,177 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Create Request | LifeDrop — Every Drop Gives Hope.</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+    <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/lifedrop-enhancements.css' %}" />
+    <script defer src="{% static 'js/app.js' %}"></script>
+    <script>
+      (function() {
+        if (localStorage.getItem("theme") === "light") {
+          document.documentElement.classList.add("light-theme");
+        }
+      })();
+    </script>
+      
+  </head>
+  <body
+    class="dashboard-page"
+    data-root="/"
+    data-role="finder"
+    data-page="finder-create"
+    data-page-title="Create Blood Request"
+    data-page-description="Submit urgent or scheduled blood requests with medical context and patient details."
+  >
+    <div class="dashboard-shell">
+      <aside class="sidebar" data-dashboard-sidebar></aside>
+
+      <div class="dashboard-main">
+        <div data-dashboard-topbar></div>
+
+        <main class="dashboard-content">
+          <section class="profile-layout">
+            <article class="panel fade-up">
+              <div class="panel-head">
+                <div>
+                  <span class="eyebrow"><i class="fa-solid fa-file-medical"></i> Request intake</span>
+                  <h2>Create a new blood request</h2>
+                  <p>Add the patient, hospital, blood group, city, urgency, and notes needed for triage.</p>
+                </div>
+                <span class="status-badge danger"><i class="fa-solid fa-bolt"></i> Emergency capable</span>
+              </div>
+
+              <form
+                class="form-grid two"
+                method="POST"
+                data-validate
+                data-form-type="request"
+                data-success-message="Blood request recorded successfully."
+                data-reset-on-success
+              >
+                {% csrf_token %}
+                <div class="field-group">
+                  <label class="field-label" for="request-patient">Patient name</label>
+                  <div class="input-shell">
+                    <i class="fa-solid fa-user-injured"></i>
+                    <input id="request-patient" type="text" name="patient_name" placeholder="Patient full name" required />
+                  </div>
+                  <div class="field-error"></div>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="request-hospital">Hospital / blood bank</label>
+                  <div class="input-shell">
+                    <i class="fa-solid fa-hospital"></i>
+                    <input id="request-hospital" type="text" name="hospital" placeholder="Blood bank record" required />
+                  </div>
+                  <div class="field-error"></div>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="request-group">Blood group</label>
+                  <div class="input-shell">
+                    <i class="fa-solid fa-droplet"></i>
+                    <select id="request-group" name="blood_group" required>
+                      <option value="">Select blood group</option>
+                      <option value="A+">A+</option>
+                      <option value="A-">A-</option>
+                      <option value="B+">B+</option>
+                      <option value="B-">B-</option>
+                      <option value="O+">O+</option>
+                      <option value="O-">O-</option>
+                      <option value="AB+">AB+</option>
+                      <option value="AB-">AB-</option>
+                    </select>
+                  </div>
+                  <div class="field-error"></div>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="request-units">Units needed</label>
+                  <div class="input-shell">
+                    <i class="fa-solid fa-bag-shopping"></i>
+                    <input id="request-units" type="number" name="units" min="1" placeholder="2" required />
+                  </div>
+                  <div class="field-error"></div>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="request-city">City</label>
+                  <div class="input-shell">
+                    <i class="fa-solid fa-location-dot"></i>
+                    <input id="request-city" type="text" name="city" placeholder="Karachi" required />
+                  </div>
+                  <div class="field-error"></div>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="request-priority">Priority</label>
+                  <div class="input-shell">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    <select id="request-priority" name="priority" required>
+                      <option value="">Select priority</option>
+                      <option value="urgent">Urgent</option>
+                      <option value="pending">Pending</option>
+                      <option value="scheduled">Scheduled</option>
+                    </select>
+                  </div>
+                  <div class="field-error"></div>
+                </div>
+                <div class="field-group" style="grid-column: 1 / -1;">
+                  <label class="field-label" for="request-notes">Medical notes</label>
+                  <div class="input-shell">
+                    <i class="fa-solid fa-notes-medical"></i>
+                    <textarea
+                      id="request-notes"
+                      name="notes"
+                      placeholder="Add diagnosis context, transfusion timeline, or doctor instructions."
+                      required
+                    ></textarea>
+                  </div>
+                  <div class="field-error"></div>
+                </div>
+                <div class="button-row" style="grid-column: 1 / -1;">
+                  <button class="btn btn-primary" type="submit">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    Submit request
+                  </button>
+                  <a class="btn btn-secondary" href="{% url 'finder:track_requests' %}">Track existing request</a>
+                </div>
+              </form>
+            </article>
+
+            <article class="panel fade-up delay-1">
+              <div class="panel-head">
+                <div>
+                  <span class="eyebrow"><i class="fa-solid fa-life-ring"></i> Request guidance</span>
+                  <h2>Emergency support panel</h2>
+                  <p>Keep the request complete and medically actionable from the start.</p>
+                </div>
+              </div>
+
+              <div class="drive-card">
+                <img
+                  src="https://images.unsplash.com/photo-1628771065518-0d82f1938462?auto=format&fit=crop&w=900&q=80"
+                  alt="Emergency care team ready for action"
+                />
+                <h3>Urgent request checklist</h3>
+                <p class="muted">Include patient need, blood group, hospital location, and realistic transfusion deadline.</p>
+              </div>
+
+              <ul class="bullet-list" style="margin-top: 1rem;">
+                <li><i class="fa-solid fa-check"></i> Use urgent priority only when the transfusion window is tight.</li>
+                <li><i class="fa-solid fa-check"></i> Confirm the hospital or blood bank can receive matched units immediately.</li>
+                <li><i class="fa-solid fa-check"></i> Keep notes short but specific so admins can triage fast.</li>
+              </ul>
+            </article>
+          </section>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>
+
+
+
+
+
+

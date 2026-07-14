@@ -1,0 +1,188 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Donor Dashboard | LifeDrop — Every Drop Gives Hope.</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+    <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/lifedrop-enhancements.css' %}" />
+    <script defer src="{% static 'js/app.js' %}"></script>
+    <script>
+      (function() {
+        if (localStorage.getItem("theme") === "light") {
+          document.documentElement.classList.add("light-theme");
+        }
+      })();
+    </script>
+      
+  </head>
+  <body
+    class="dashboard-page"
+    data-root="/"
+    data-role="donor"
+    data-page="donor-dashboard"
+    data-page-title="Donor Dashboard"
+    data-page-description="Track your impact, next donation eligibility, and current availability."
+    data-user-name="{{ donor.user.name|default:'Donor' }}"
+    data-user-email="{{ donor.user.email|default:'' }}"
+  >
+    <div class="dashboard-shell">
+      <aside class="sidebar" data-dashboard-sidebar></aside>
+
+      <div class="dashboard-main">
+        <div data-dashboard-topbar></div>
+
+        <main class="dashboard-content">
+          <section class="hero-banner fade-up">
+            <div class="hero-banner-copy">
+              <span class="eyebrow on-dark"><i class="fa-solid fa-hand-holding-heart"></i> Donor impact</span>
+              <h1>{% if donor %}Welcome, {{ donor.user.name }}. Your {{ donor.blood_group.blood_group_name }} donor profile is loaded.{% else %}Donor dashboard{% endif %}</h1>
+              <p>
+                Keep your availability updated so nearby hospitals can reach you quickly when a matching request
+                appears.
+              </p>
+              <div class="button-row">
+                <a class="btn btn-primary" href="{% url 'donor:profile' %}">Update profile</a>
+                <a class="btn btn-secondary" href="{% url 'donor:donation_history' %}">View donation history</a>
+              </div>
+            </div>
+            <div class="hero-banner-media">
+              <img
+                src="https://images.unsplash.com/photo-1584515933487-779824d29309?auto=format&fit=crop&w=1200&q=80"
+                alt="Donor being supported during blood donation"
+              />
+            </div>
+          </section>
+
+          <section class="profile-layout" style="margin-top: 1.5rem;">
+            <article class="profile-card fade-up">
+              <div class="profile-header">
+                <img src="https://api.dicebear.com/9.x/initials/svg?seed=LifeDrop" alt="Donor profile avatar" />
+                <div class="profile-summary">
+                  <h3>{{ donor.user.name|default:"Donor profile" }}</h3>
+                  <p>{% if donor %}{{ donor.city.city_name }} | {{ donor.user.email }}{% else %}No donor record found{% endif %}</p>
+                </div>
+              </div>
+              <div class="profile-stat-list">
+                <div class="row"><span>Total donations</span><strong>{{ donor.donation_count|default:"0" }}</strong></div>
+                <div class="row"><span>Availability</span><strong>{{ donor.get_availability_display|default:"N/A" }}</strong></div>
+                <div class="row"><span>Last donation</span><strong>{{ donor.last_donation_date|date:"M d, Y"|default:"N/A" }}</strong></div>
+              </div>
+              <div class="switch-row" style="margin-top: 1rem;">
+                <label class="switch" aria-label="Availability toggle">
+                  <input type="checkbox" checked data-availability-toggle data-target="donor-availability-state" />
+                  <span class="slider"></span>
+                </label>
+                <span id="donor-availability-state" class="status-badge success"></span>
+              </div>
+            </article>
+
+            <div class="stats-grid four fade-up delay-1">
+              <article class="stat-card">
+                <i class="fa-solid fa-droplet"></i>
+                <strong>{{ donor.blood_group.blood_group_name|default:"N/A" }}</strong>
+                <span>Registered blood group</span>
+              </article>
+              <article class="stat-card">
+                <i class="fa-solid fa-award"></i>
+                <strong>{{ matching_request_count }}</strong>
+                <span>Matching open requests</span>
+              </article>
+              <article class="stat-card">
+                <i class="fa-solid fa-hospital-user"></i>
+                <strong>{{ city_blood_bank_count }}</strong>
+                <span>Blood banks in your city</span>
+              </article>
+              <article class="stat-card">
+                <i class="fa-solid fa-bell"></i>
+                <strong>{{ donor.donation_count|default:"0" }}</strong>
+                <span>Recorded donations</span>
+              </article>
+            </div>
+          </section>
+
+          <section class="dashboard-grid two" style="margin-top: 1.5rem;">
+            <article class="panel fade-up">
+              <div class="panel-head">
+                <div>
+                  <h2>Recent donations</h2>
+                  <p>Your latest donation activity and screening outcomes.</p>
+                </div>
+                <a class="btn btn-ghost btn-small" href="{% url 'donor:donation_history' %}">Full history</a>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Center</th>
+                      <th>Type</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% if donations %}
+                      {% for donation in donations %}
+                        <tr>
+                          <td>{{ donation.donation_date|date:"M d, Y" }}</td>
+                          <td>{{ donation.blood_bank.blood_bank_name }}</td>
+                          <td>{{ donation.donation_type|default:"Whole blood" }}</td>
+                          <td><span class="status-badge success">Recorded</span></td>
+                        </tr>
+                      {% endfor %}
+                    {% else %}
+                      <tr>
+                        <td colspan="4">
+                          <div class="empty-state compact-empty">
+                            <i class="fa-solid fa-database"></i>
+                            <h3>No donation records found</h3>
+                          </div>
+                        </td>
+                      </tr>
+                    {% endif %}
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="panel fade-up delay-1">
+              <div class="panel-head">
+                <div>
+                  <h2>Local request matches</h2>
+                  <p>Pending requests that match your blood group and city.</p>
+                </div>
+                <span class="chip"><i class="fa-solid fa-location-dot"></i> {{ donor.city.city_name|default:"Your city" }}</span>
+              </div>
+              <div class="mini-grid two">
+                {% for request in matching_requests %}
+                  <article class="drive-card">
+                    <img
+                      src="https://images.unsplash.com/photo-1538108149393-fbbd81895907?auto=format&fit=crop&w=900&q=80"
+                      alt="Hospital request"
+                    />
+                    <h3>Request #{{ request.request_id }} | {{ request.blood_group.blood_group_name }}</h3>
+                    <p class="muted">{{ request.city.city_name }} | {{ request.get_urgency_level_display }} priority</p>
+                  </article>
+                {% empty %}
+                  <div class="empty-state compact-empty">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <h3>No matching requests right now</h3>
+                  </div>
+                {% endfor %}
+              </div>
+            </article>
+          </section>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>
+
+
+
+
+
+
+

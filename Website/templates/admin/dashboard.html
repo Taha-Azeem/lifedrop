@@ -1,0 +1,203 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Dashboard | LifeDrop — Every Drop Gives Hope.</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+    <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/lifedrop-enhancements.css' %}" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script defer src="{% static 'js/app.js' %}"></script>
+    <script>
+      (function() {
+        if (localStorage.getItem("theme") === "light") {
+          document.documentElement.classList.add("light-theme");
+        }
+      })();
+    </script>
+      
+  </head>
+  <body
+    class="dashboard-page"
+    data-root="/"
+    data-role="admin"
+    data-page="admin-dashboard"
+    data-page-title="Admin Command Center"
+    data-page-description="Monitor blood stock, hospitals, users, and urgent request fulfillment."
+    data-user-name="{{ admin_user.name|default:'Admin' }}"
+  >
+    <div class="dashboard-shell">
+      <aside class="sidebar" data-dashboard-sidebar></aside>
+
+      <div class="dashboard-main">
+        <div data-dashboard-topbar></div>
+
+        <main class="dashboard-content">
+          <section class="hero-banner fade-up">
+            <div class="hero-banner-copy">
+              <span class="eyebrow on-dark"><i class="fa-solid fa-wave-square"></i> Operations overview</span>
+              <h1>Regional blood operations are live, with {{ pending_requests }} pending requests and {{ urgent_requests }} urgent cases.</h1>
+              <p>
+                Review inventory pressure, hospital readiness, and urgent request volume from one control center.
+              </p>
+              <div class="button-row">
+                <a class="btn btn-primary" href="{% url 'blood_bank:requests' %}">Review urgent requests</a>
+                <a class="btn btn-secondary" href="{% url 'blood_bank:stock' %}">Check critical stock</a>
+              </div>
+            </div>
+            <div class="hero-banner-media">
+              <img
+                src="https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=1200&q=80"
+                alt="Hospital blood bank command area"
+              />
+            </div>
+          </section>
+
+          <section class="stats-grid four">
+            <article class="stat-card fade-up">
+              <i class="fa-solid fa-file-medical"></i>
+              <strong>{{ total_requests }}</strong>
+              <span>Total blood requests</span>
+            </article>
+            <article class="stat-card fade-up delay-1">
+              <i class="fa-solid fa-hourglass-half"></i>
+              <strong>{{ pending_requests }}</strong>
+              <span>Pending requests</span>
+            </article>
+            <article class="stat-card fade-up delay-2">
+              <i class="fa-solid fa-circle-check"></i>
+              <strong>{{ fulfilled_requests }}</strong>
+              <span>Fulfilled requests</span>
+            </article>
+            <article class="stat-card fade-up delay-3">
+              <i class="fa-solid fa-ban"></i>
+              <strong>{{ canceled_requests }}</strong>
+              <span>Canceled requests</span>
+            </article>
+          </section>
+
+          <section class="stats-grid four" style="margin-top: 1rem;">
+            <article class="stat-card fade-up">
+              <i class="fa-solid fa-users"></i>
+              <strong>{{ total_users }}</strong>
+              <span>Registered users</span>
+            </article>
+            <article class="stat-card fade-up delay-1">
+              <i class="fa-solid fa-hand-holding-droplet"></i>
+              <strong>{{ available_donors }}</strong>
+              <span>Available donors today</span>
+            </article>
+            <article class="stat-card fade-up delay-2">
+              <i class="fa-solid fa-boxes-stacked"></i>
+              <strong>{{ total_stock_units }}</strong>
+              <span>Total stock units</span>
+            </article>
+            <article class="stat-card fade-up delay-3">
+              <i class="fa-solid fa-triangle-exclamation"></i>
+              <strong>{{ low_stock_count }}</strong>
+              <span>Low-stock rows</span>
+            </article>
+          </section>
+
+          <section class="dashboard-grid two">
+            <article class="panel fade-up">
+              <div class="panel-head">
+                <div>
+                  <h2>Current stock by blood group</h2>
+                  <p>Live total units grouped from the Blood Stock table.</p>
+                </div>
+                <span class="chip"><i class="fa-solid fa-chart-column"></i> Database totals</span>
+              </div>
+              <div style="height: 300px;">
+                <canvas id="adminStockChart" data-labels='{{ stock_chart_labels|safe }}' data-values='{{ stock_chart_values|safe }}'></canvas>
+              </div>
+            </article>
+
+            <article class="panel fade-up delay-1">
+              <div class="panel-head">
+                <div>
+                  <h2>Request mix</h2>
+                  <p>Current request statuses from the Blood Request table.</p>
+                </div>
+                <span class="chip"><i class="fa-solid fa-chart-pie"></i> Live mix</span>
+              </div>
+              <div style="height: 300px;">
+                <canvas id="adminRequestChart" data-labels='{{ request_chart_labels|safe }}' data-values='{{ request_chart_values|safe }}'></canvas>
+              </div>
+            </article>
+          </section>
+
+          <section class="dashboard-grid two" style="margin-top: 1.5rem;">
+            <article class="panel fade-up">
+              <div class="panel-head">
+                <div>
+                  <h2>Hospital spotlight</h2>
+                  <p>Key blood banks needing close monitoring today.</p>
+                </div>
+                <a class="btn btn-ghost btn-small" href="{% url 'blood_bank:blood_banks' %}">View all branches</a>
+              </div>
+
+              <div class="mini-grid two">
+                {% for bank in spotlight_banks %}
+                  <article class="hospital-tile">
+                    <img
+                      src="https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=900&q=80"
+                      alt="Blood bank record image"
+                    />
+                    <h3>{{ bank.blood_bank_name }}</h3>
+                    <p class="muted">{{ bank.city.city_name }} | {{ bank.contact_number|default:"Contact pending" }}</p>
+                  </article>
+                {% endfor %}
+              </div>
+            </article>
+
+            <article class="panel fade-up delay-1">
+              <div class="panel-head">
+                <div>
+                  <h2>Inventory alerts</h2>
+                  <p>Shortages and transfer recommendations.</p>
+                </div>
+                <a class="btn btn-ghost btn-small" href="{% url 'blood_bank:stock' %}">Open stock board</a>
+              </div>
+
+              <div class="alert-list">
+                {% for stock in low_stocks %}
+                  <div class="alert-item">
+                    <div>
+                      <strong>{{ stock.blood_group.blood_group_name }} reserve below target</strong>
+                      <div class="muted">{{ stock.blood_bank.blood_bank_name }} | {{ stock.quantity }} units</div>
+                    </div>
+                    <span class="status-badge {% if stock.quantity <= 10 %}danger{% else %}warning{% endif %}">
+                      <i class="fa-solid fa-triangle-exclamation"></i> {% if stock.quantity <= 10 %}Critical{% else %}Watch{% endif %}
+                    </span>
+                  </div>
+                {% empty %}
+                  <div class="empty-state compact-empty">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <h3>No low stock rows</h3>
+                  </div>
+                {% endfor %}
+              </div>
+            </article>
+          </section>
+
+          <section class="panel empty-state fade-up" style="margin-top: 1.5rem;">
+            <i class="fa-solid fa-shield-heart"></i>
+            <h3>No unresolved compliance escalations</h3>
+            <p class="muted">
+              Donor verification, request review, and stock monitoring are ready for the next operational update.
+            </p>
+          </section>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>
+
+
+
+
+
+

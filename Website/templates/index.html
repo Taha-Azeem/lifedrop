@@ -1,0 +1,291 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LifeDrop — Every Drop Gives Hope.</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+    <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/lifedrop-enhancements.css' %}" />
+    <script defer src="{% static 'js/app.js' %}"></script>
+    <script>
+      (function() {
+        if (localStorage.getItem("theme") === "light") {
+          document.documentElement.classList.add("light-theme");
+        }
+      })();
+    </script>
+  </head>
+  <body data-root="/" data-page="home" data-user-authenticated="{% if lifedrop_is_authenticated %}true{% else %}false{% endif %}" data-user-name="{{ lifedrop_user_name|default:'' }}" data-user-role="{{ lifedrop_user_role|default:'' }}">
+    <div id="vanta-bg" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -2;"></div>
+    <div data-public-nav></div>
+
+    <main>
+      <section class="hero">
+        <div class="container hero-grid">
+          <div class="hero-copy fade-up">
+            <span class="eyebrow"><i class="fa-solid fa-heart-pulse"></i> End-to-end blood response platform</span>
+            <h1>One coordinated system for donors, hospitals, and urgent blood requests.</h1>
+            <p class="lead">
+              LifeDrop turns your Blood Bank Management System into a modern care network with live donor matching,
+              stock visibility, and role-based dashboards built for high-pressure medical operations.
+            </p>
+            <div class="button-row">
+              <a class="btn btn-primary" href="{% url 'finder:create_request' %}">
+                <i class="fa-solid fa-syringe"></i>
+                Create Emergency Request
+              </a>
+              <a class="btn btn-secondary" href="{% url 'donor:dashboard' %}">
+                <i class="fa-solid fa-hand-holding-droplet"></i>
+                Explore Donor Panel
+              </a>
+            </div>
+            <div class="hero-stats">
+              <div class="metric-card">
+                <strong>{{ blood_bank_count }}</strong>
+                <span>Connected blood banks</span>
+              </div>
+              <div class="metric-card">
+                <strong>{{ total_donors }}</strong>
+                <span>Verified donors on file</span>
+              </div>
+              <div class="metric-card">
+                <strong>{{ urgent_requests }}</strong>
+                <span>Urgent requests pending</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-media fade-up delay-1">
+            <img
+              src="/assets/images/blood_donor_hero.png"
+              alt="Medical team assisting a blood donor"
+            />
+            <div class="floating-card">
+              <strong>Emergency request routing</strong>
+              <p class="muted">Finder alerts, donor availability, and blood bank routing stay synchronized in one place.</p>
+            </div>
+            <div class="floating-card alt">
+              <span class="status-badge success"><i class="fa-solid fa-circle-check"></i> 97% verified donor data</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container">
+          <div class="quick-search-card fade-up">
+            <div class="panel-head">
+              <div>
+                <span class="eyebrow"><i class="fa-solid fa-magnifying-glass-location"></i> Find Donor Now</span>
+                <h2>Search by blood group and city</h2>
+                <p class="muted">Search available donor records by blood group, city, and availability.</p>
+              </div>
+              <span class="chip"><i class="fa-solid fa-bolt"></i> Live donor search</span>
+            </div>
+
+            <form class="search-grid" data-donor-search data-results="landing-search-results" data-autoload="true">
+              <div class="field-group">
+                <label class="field-label" for="landing-blood-group">Blood group</label>
+                <div class="input-shell">
+                  <i class="fa-solid fa-droplet"></i>
+                  <select id="landing-blood-group" name="bloodGroup">
+                    <option value="">All groups</option>
+                    <option value="A+">A+</option>
+                    <option value="A-">A-</option>
+                    <option value="B+">B+</option>
+                    <option value="O+">O+</option>
+                    <option value="O-">O-</option>
+                    <option value="AB+">AB+</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="landing-city">City</label>
+                <div class="input-shell">
+                  <i class="fa-solid fa-location-dot"></i>
+                  <input id="landing-city" name="city" type="text" placeholder="Karachi, Lahore..." />
+                </div>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="landing-availability">Availability</label>
+                <div class="input-shell">
+                  <i class="fa-solid fa-user-check"></i>
+                  <select id="landing-availability" name="availability">
+                    <option value="">Any availability</option>
+                    <option value="available">Available now</option>
+                    <option value="unavailable">Cooling period</option>
+                  </select>
+                </div>
+              </div>
+              <button class="btn btn-primary" type="submit">
+                <i class="fa-solid fa-heart-pulse"></i>
+                Search Directory
+              </button>
+            </form>
+
+            <div id="landing-search-results" class="result-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-muted">
+        <div class="container">
+          <div class="section-heading">
+            <span class="eyebrow"><i class="fa-solid fa-hospital-user"></i> Built for real medical workflows</span>
+            <h2>Hospital-grade UX for every role in the blood ecosystem</h2>
+            <p>
+              From stock management to donor history and urgent request tracking, each screen is designed for speed,
+              clarity, and reliable handoff between users.
+            </p>
+          </div>
+
+          <div class="card-grid three">
+            <article class="info-card fade-up">
+              <i class="fa-solid fa-user-shield"></i>
+              <h3>Admin control center</h3>
+              <p>Review users, blood banks, inventory levels, and emergency requests with tables, filters, and charts.</p>
+            </article>
+            <article class="info-card fade-up delay-1">
+              <i class="fa-solid fa-hand-holding-medical"></i>
+              <h3>Donor-first experience</h3>
+              <p>Donors manage their profile, availability, and donation history through a clean and reassuring interface.</p>
+            </article>
+            <article class="info-card fade-up delay-2">
+              <i class="fa-solid fa-truck-medical"></i>
+              <h3>Finder emergency flow</h3>
+              <p>Families and coordinators can raise urgent requests, monitor progress, and quickly reach nearby donors.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container feature-split">
+          <div class="fade-up">
+            <span class="eyebrow"><i class="fa-solid fa-suitcase-medical"></i> Rapid response architecture</span>
+            <h2>Keep blood inventory, hospital demand, and donor outreach aligned.</h2>
+            <p class="lead">
+              LifeDrop connects request tracking, donor profiles, blood stock, branch records, and donation history
+              into one role-based workflow.
+            </p>
+            <ul class="feature-list">
+              <li><i class="fa-solid fa-check"></i> Sidebar-based role dashboards for faster operational navigation</li>
+              <li><i class="fa-solid fa-check"></i> Status badges for available, pending, urgent, approved, and cancelled states</li>
+              <li><i class="fa-solid fa-check"></i> Admin cards for daily operations and stock trends</li>
+              <li><i class="fa-solid fa-check"></i> Responsive forms with icon-guided inputs and client-side validation</li>
+            </ul>
+          </div>
+
+          <div class="image-stack fade-up delay-1">
+            <div class="image-card">
+              <img
+                src="/assets/images/blood_bank_lab.png"
+                alt="Modern hospital blood bank environment"
+              />
+            </div>
+            <div class="float-note panel">
+              <strong>Critical alert routing</strong>
+              <p class="muted">Urgent O- requests can be surfaced visually with ambulance and alert iconography.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-muted">
+        <div class="container">
+          <div class="section-heading">
+            <span class="eyebrow"><i class="fa-solid fa-hospital"></i> Connected institutions</span>
+            <h2>Blood banks and hospitals shown as a real network</h2>
+            <p>Each management module uses image-backed cards so locations feel tangible instead of abstract.</p>
+          </div>
+
+          <div class="mini-grid three">
+            {% for bank in featured_banks %}
+            <article class="hospital-tile fade-up">
+              <img
+                src="/assets/images/hospital_exterior.png"
+                alt="{{ bank.blood_bank_name }}"
+              />
+              <h3>{{ bank.blood_bank_name }}</h3>
+              <p class="muted">{{ bank.city.city_name }} | Contact: {{ bank.contact_number }}</p>
+            </article>
+            {% empty %}
+            <article class="hospital-tile fade-up">
+              <img
+                src="/assets/images/hospital_exterior.png"
+                alt="Hospital building exterior"
+              />
+              <h3>No blood banks</h3>
+              <p class="muted">Please register blood banks in the database.</p>
+            </article>
+            {% endfor %}
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container">
+          <div class="hero-banner">
+            <div class="hero-banner-copy">
+              <span class="eyebrow on-dark"><i class="fa-solid fa-triangle-exclamation"></i> Emergency-ready UX</span>
+              <h1>When a request becomes urgent, the interface should become clearer, not louder.</h1>
+              <p>
+                This frontend uses meaningful red highlights, status badges, request timelines, and targeted imagery so
+                teams can triage quickly without visual overload.
+              </p>
+              <div class="button-row">
+                <a class="btn btn-primary" href="{% url 'blood_bank:requests' %}">Review Requests</a>
+                <a class="btn btn-secondary" href="{% url 'about' %}">See Platform Vision</a>
+              </div>
+            </div>
+            <div class="hero-banner-media">
+              <img
+                src="/assets/images/blood_donation_equipment.png"
+                alt="Blood donation bag and medical testing tubes"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div data-site-footer></div>
+    <script>
+      // Initialize Vanta NET background — skip in light mode
+      document.addEventListener("DOMContentLoaded", function() {
+        const isLight = document.documentElement.classList.contains("light-theme");
+        if (isLight) return; // Light theme uses CSS background, no Vanta needed
+        const checkVanta = setInterval(() => {
+          if (window.VANTA && window.VANTA.NET) {
+            clearInterval(checkVanta);
+            if (window.vantaEffect) window.vantaEffect.destroy();
+            window.vantaEffect = window.VANTA.NET({
+              el: "#vanta-bg",
+              mouseControls: true,
+              touchControls: true,
+              gyroControls: false,
+              minHeight: 200.00,
+              minWidth: 200.00,
+              scale: 1.00,
+              scaleMobile: 1.00,
+              color: 0xff0000,
+              backgroundColor: 0x050505,
+              backgroundAlpha: 1.0,
+              points: 14.00,
+              maxDistance: 24.00,
+              spacing: 16.00
+            });
+          }
+        }, 100);
+      });
+    </script>
+  </body>
+</html>
+
+
+
+
+
+

@@ -1,0 +1,276 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Blood Stock | LifeDrop — Every Drop Gives Hope.</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+    <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/lifedrop-enhancements.css' %}" />
+    <script defer src="{% static 'js/app.js' %}"></script>
+    <script>
+      (function() {
+        if (localStorage.getItem("theme") === "light") {
+          document.documentElement.classList.add("light-theme");
+        }
+      })();
+    </script>
+      
+  </head>
+  <body
+    class="dashboard-page"
+    data-root="/"
+    data-role="admin"
+    data-page="admin-stock"
+    data-page-title="Blood Stock Board"
+    data-page-description="Track units by blood group, identify shortages, and plan transfers."
+  >
+    <div class="dashboard-shell">
+      <aside class="sidebar" data-dashboard-sidebar></aside>
+
+      <div class="dashboard-main">
+        <div data-dashboard-topbar></div>
+
+        <main class="dashboard-content">
+          <section class="stats-grid four">
+            <article class="stat-card fade-up">
+              <i class="fa-solid fa-droplet"></i>
+              <strong>{{ total_units }}</strong>
+              <span>Total stock units</span>
+            </article>
+            <article class="stat-card fade-up delay-1">
+              <i class="fa-solid fa-triangle-exclamation"></i>
+              <strong>{{ critical_count }}</strong>
+              <span>Critical rows</span>
+            </article>
+            <article class="stat-card fade-up delay-2">
+              <i class="fa-solid fa-eye"></i>
+              <strong>{{ watch_count }}</strong>
+              <span>Watch rows</span>
+            </article>
+            <article class="stat-card fade-up delay-3">
+              <i class="fa-solid fa-circle-check"></i>
+              <strong>{{ healthy_count }}</strong>
+              <span>Healthy rows</span>
+            </article>
+          </section>
+
+          <section class="panel fade-up">
+            {% if messages %}
+              {% for message in messages %}
+                <div class="status-badge {% if message.tags == 'error' %}danger{% else %}success{% endif %}" style="margin-bottom: 1rem; padding: 0.75rem; justify-content: center;">
+                  <i class="fa-solid {% if message.tags == 'error' %}fa-triangle-exclamation{% else %}fa-circle-check{% endif %}"></i> {{ message }}
+                </div>
+              {% endfor %}
+            {% endif %}
+            <div class="panel-head">
+              <div>
+                <span class="eyebrow"><i class="fa-solid fa-bag-shopping"></i> Inventory by group</span>
+                <h2>Blood bag overview with status indicators</h2>
+                <p>Green for healthy stock, yellow for watch levels, and red for urgent shortages.</p>
+              </div>
+              <div class="field-group" style="min-width: 220px;">
+                <label class="field-label" for="stock-status-filter">Filter by stock state</label>
+                <div class="input-shell">
+                  <i class="fa-solid fa-filter"></i>
+                  <select id="stock-status-filter" data-status-filter data-target=".inventory-filter-item">
+                    <option value="all">All stock cards</option>
+                    <option value="healthy">Healthy</option>
+                    <option value="watch">Watch</option>
+                    <option value="critical">Critical</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <details class="panel" style="margin-bottom: 1.25rem;">
+              <summary style="cursor: pointer; font-weight: 700;">Add stock row</summary>
+              <form class="form-grid two" method="POST" style="margin-top: 1rem;">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="create" />
+                <div class="field-group">
+                  <label class="field-label">Blood bank</label>
+                  <div class="input-shell">
+                    <i class="fa-solid fa-hospital"></i>
+                    <select name="blood_bank" required>
+                      <option value="">Select bank</option>
+                      {% for bank in blood_banks %}
+                        <option value="{{ bank.blood_bank_id }}">{{ bank.blood_bank_name }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                </div>
+                <div class="field-group">
+                  <label class="field-label">Blood group</label>
+                  <div class="input-shell">
+                    <i class="fa-solid fa-droplet"></i>
+                    <select name="blood_group" required>
+                      <option value="">Select group</option>
+                      {% for group in blood_groups %}
+                        <option value="{{ group.blood_group_id }}">{{ group.blood_group_name }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                </div>
+                <div class="field-group">
+                  <label class="field-label">Quantity</label>
+                  <div class="input-shell"><i class="fa-solid fa-box"></i><input type="number" min="0" name="quantity" required /></div>
+                </div>
+                <div class="field-group">
+                  <label class="field-label">Expiration date</label>
+                  <div class="input-shell"><i class="fa-solid fa-calendar"></i><input type="date" name="expiration_date" /></div>
+                </div>
+                <div class="button-row" style="grid-column: 1 / -1;">
+                  <button class="btn btn-primary" type="submit"><i class="fa-solid fa-plus"></i> Add stock</button>
+                </div>
+              </form>
+            </details>
+
+            <div class="inventory-grid">
+              {% if stocks %}
+                {% for stock in stocks %}
+                  <article class="inventory-card inventory-filter-item fade-up" data-status="{% if stock.quantity <= 10 %}critical{% elif stock.quantity <= 30 %}watch{% else %}healthy{% endif %}">
+                    {% if stock.quantity <= 10 %}
+                      <span class="status-badge danger"><i class="fa-solid fa-triangle-exclamation"></i> Critical</span>
+                    {% elif stock.quantity <= 30 %}
+                      <span class="status-badge warning"><i class="fa-solid fa-eye"></i> Watch</span>
+                    {% else %}
+                      <span class="status-badge success"><i class="fa-solid fa-circle-check"></i> Healthy</span>
+                    {% endif %}
+                    <h3>{{ stock.blood_group.blood_group_name }}</h3>
+                    <strong>{{ stock.quantity }}</strong>
+                    <span>{{ stock.blood_bank.blood_bank_name }}</span>
+                    <span>Expires: {{ stock.expiration_date|date:"M d, Y"|default:"N/A" }}</span>
+                    <div class="stock-meter"><span style="width: {% widthratio stock.quantity 100 100 %}%;"></span></div>
+                    <details style="margin-top: 1rem;">
+                      <summary style="cursor: pointer; font-weight: 700;">Update stock</summary>
+                      <form class="form-grid" method="POST" style="margin-top: 1rem;">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="update" />
+                        <input type="hidden" name="stock_id" value="{{ stock.stock_id }}" />
+                        <div class="field-group">
+                          <label class="field-label">Blood bank</label>
+                          <div class="input-shell">
+                            <select name="blood_bank" required>
+                              {% for bank in blood_banks %}
+                                <option value="{{ bank.blood_bank_id }}" {% if bank.blood_bank_id == stock.blood_bank_id %}selected{% endif %}>{{ bank.blood_bank_name }}</option>
+                              {% endfor %}
+                            </select>
+                          </div>
+                        </div>
+                        <div class="field-group">
+                          <label class="field-label">Blood group</label>
+                          <div class="input-shell">
+                            <select name="blood_group" required>
+                              {% for group in blood_groups %}
+                                <option value="{{ group.blood_group_id }}" {% if group.blood_group_id == stock.blood_group_id %}selected{% endif %}>{{ group.blood_group_name }}</option>
+                              {% endfor %}
+                            </select>
+                          </div>
+                        </div>
+                        <div class="field-group">
+                          <label class="field-label">Quantity</label>
+                          <div class="input-shell"><input type="number" min="0" name="quantity" value="{{ stock.quantity }}" required /></div>
+                        </div>
+                        <div class="field-group">
+                          <label class="field-label">Expiration</label>
+                          <div class="input-shell"><input type="date" name="expiration_date" value="{{ stock.expiration_date|date:'Y-m-d' }}" /></div>
+                        </div>
+                        <div class="button-row">
+                          <button class="btn btn-primary btn-small" type="submit">Save</button>
+                        </div>
+                      </form>
+                      <form method="POST" style="margin-top: 0.75rem;">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="delete" />
+                        <input type="hidden" name="stock_id" value="{{ stock.stock_id }}" />
+                        <button class="btn btn-secondary btn-small" type="submit" onclick="return confirm('Delete this stock row?')">
+                          <i class="fa-solid fa-trash"></i> Delete
+                        </button>
+                      </form>
+                    </details>
+                  </article>
+                {% endfor %}
+              {% else %}
+                <div class="empty-state compact-empty">
+                  <i class="fa-solid fa-database"></i>
+                  <h3>No stock rows found</h3>
+                </div>
+              {% endif %}
+            </div>
+          </section>
+
+          <section class="dashboard-grid two" style="margin-top: 1.5rem;">
+            <article class="panel fade-up">
+              <div class="panel-head">
+                <div>
+                  <h2>Critical restock actions</h2>
+                  <p>Use this list to prioritize transfers and donor outreach.</p>
+                </div>
+                <button class="btn btn-primary btn-small" type="button" data-modal-open="restock-modal">
+                  <i class="fa-solid fa-truck-medical"></i>
+                  Plan restock
+                </button>
+              </div>
+
+              <div class="alert-list">
+                {% for stock in stocks %}
+                  {% if stock.quantity <= 30 %}
+                    <div class="alert-item">
+                      <div>
+                        <strong>{{ stock.blood_group.blood_group_name }} restock needed</strong>
+                        <div class="muted">{{ stock.blood_bank.blood_bank_name }} | {{ stock.quantity }} units available</div>
+                      </div>
+                      <span class="status-badge {% if stock.quantity <= 10 %}danger{% else %}warning{% endif %}">
+                        <i class="fa-solid fa-bolt"></i> {% if stock.quantity <= 10 %}Immediate{% else %}Watch{% endif %}
+                      </span>
+                    </div>
+                  {% endif %}
+                {% endfor %}
+              </div>
+            </article>
+
+            <article class="panel fade-up delay-1">
+              <div class="panel-head">
+                <div>
+                  <h2>Processing notes</h2>
+                  <p>Operational reminders for the storage and transfusion team.</p>
+                </div>
+                <span class="chip"><i class="fa-solid fa-clipboard-check"></i> Daily handoff</span>
+              </div>
+              <ul class="bullet-list">
+                <li><i class="fa-solid fa-check"></i> Review oldest batches first when planning inventory rotation.</li>
+                <li><i class="fa-solid fa-check"></i> Prioritize AB- donor outreach notifications during evening hours.</li>
+                <li><i class="fa-solid fa-check"></i> Confirm cooler maintenance before routing neonatal stock.</li>
+              </ul>
+            </article>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <div class="modal" id="restock-modal">
+      <div class="modal-panel">
+        <div class="stack-between">
+          <div>
+            <h2 style="margin: 0 0 0.35rem; font-family: 'Sora', sans-serif;">Restock workflow</h2>
+            <p class="muted">Use this view to review transfer needs and donor outreach follow-up.</p>
+          </div>
+          <button class="modal-close" type="button" data-modal-close><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <ul class="bullet-list" style="margin-top: 1rem;">
+          <li><i class="fa-solid fa-check"></i> Select source branch and receiving branch</li>
+          <li><i class="fa-solid fa-check"></i> Reserve transport and maintain cold-chain visibility</li>
+          <li><i class="fa-solid fa-check"></i> Notify nearby donors when stock remains below threshold</li>
+        </ul>
+      </div>
+    </div>
+  </body>
+</html>
+
+
+
+
+
+

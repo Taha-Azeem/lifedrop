@@ -1,0 +1,185 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Donor Profile | LifeDrop — Every Drop Gives Hope.</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+    <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/lifedrop-enhancements.css' %}" />
+    <script defer src="{% static 'js/app.js' %}"></script>
+    <script>
+      (function() {
+        if (localStorage.getItem("theme") === "light") {
+          document.documentElement.classList.add("light-theme");
+        }
+      })();
+    </script>
+      
+  </head>
+  <body
+    class="dashboard-page"
+    data-root="/"
+    data-role="donor"
+    data-page="donor-profile"
+    data-page-title="Donor Profile"
+    data-page-description="Manage your donor identity, medical notes, and profile photo."
+  >
+    <div class="dashboard-shell">
+      <aside class="sidebar" data-dashboard-sidebar></aside>
+
+      <div class="dashboard-main">
+        <div data-dashboard-topbar></div>
+
+        <main class="dashboard-content">
+          <section class="profile-layout">
+            <article class="profile-card fade-up">
+              <div class="panel-head">
+                <div>
+                  <span class="eyebrow"><i class="fa-solid fa-camera"></i> Profile identity</span>
+                  <h2>Upload or refresh your donor photo</h2>
+                  <p class="muted">A clear profile image helps hospital staff verify your records faster.</p>
+                </div>
+              </div>
+
+              <div class="upload-box">
+                <img
+                  id="profile-preview"
+                  class="upload-preview"
+                  src="https://api.dicebear.com/9.x/initials/svg?seed=LifeDrop"
+                  alt="Profile preview"
+                />
+                <input id="profile-photo" type="file" accept="image/*" data-image-upload data-preview-target="profile-preview" />
+                <span class="muted">Supported: JPG, PNG, WEBP</span>
+              </div>
+
+              <div class="switch-row" style="margin-top: 1.2rem;">
+                <label class="switch" aria-label="Availability toggle">
+                  <input type="checkbox" checked data-availability-toggle data-target="profile-availability-state" />
+                  <span class="slider"></span>
+                </label>
+                <span id="profile-availability-state" class="status-badge success"></span>
+              </div>
+            </article>
+
+            <article class="panel fade-up delay-1">
+              <div class="panel-head">
+                <div>
+                  <span class="eyebrow"><i class="fa-solid fa-id-card"></i> Personal and medical details</span>
+                  <h2>Keep your donor profile complete</h2>
+                  <p>{% if donor %}Editing database record for {{ donor.user.name }}.{% else %}No donor record found.{% endif %}</p>
+                </div>
+              </div>
+
+              <form class="form-grid two" method="POST" data-validate data-form-type="profile" data-success-message="Donor profile updated successfully.">
+                {% csrf_token %}
+                <div class="field-group">
+                  <label class="field-label" for="donor-name">Full name</label>
+                  <div class="input-shell">
+                    <i class="fa-solid fa-user"></i>
+                    <input id="donor-name" name="name" type="text" value="{{ donor.user.name|default:'' }}" required />
+                  </div>
+                  <div class="field-error"></div>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="donor-email">Email</label>
+                  <div class="input-shell">
+                    <i class="fa-solid fa-envelope"></i>
+                    <input id="donor-email" name="email" type="email" value="{{ donor.user.email|default:'' }}" required />
+                  </div>
+                  <div class="field-error"></div>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="donor-phone">Phone</label>
+                  <div class="input-shell">
+                    <i class="fa-solid fa-phone"></i>
+                    <input id="donor-phone" name="phone" type="tel" value="{{ donor.user.phone|default:'' }}" required />
+                  </div>
+                  <div class="field-error"></div>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="donor-city">City</label>
+                  <div class="input-shell">
+                    <i class="fa-solid fa-location-dot"></i>
+                    <input id="donor-city" name="city" type="text" value="{{ donor.city.city_name|default:'' }}" required />
+                  </div>
+                  <div class="field-error"></div>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="donor-blood-group">Blood group</label>
+                  <div class="input-shell">
+                    <i class="fa-solid fa-droplet"></i>
+                    <select id="donor-blood-group" name="blood_group" required>
+                      <option value="A+" {% if donor.blood_group.blood_group_name == 'A+' %}selected{% endif %}>A+</option>
+                      <option value="A-" {% if donor.blood_group.blood_group_name == 'A-' %}selected{% endif %}>A-</option>
+                      <option value="B+" {% if donor.blood_group.blood_group_name == 'B+' %}selected{% endif %}>B+</option>
+                      <option value="B-" {% if donor.blood_group.blood_group_name == 'B-' %}selected{% endif %}>B-</option>
+                      <option value="O+" {% if donor.blood_group.blood_group_name == 'O+' %}selected{% endif %}>O+</option>
+                      <option value="O-" {% if donor.blood_group.blood_group_name == 'O-' %}selected{% endif %}>O-</option>
+                      <option value="AB+" {% if donor.blood_group.blood_group_name == 'AB+' %}selected{% endif %}>AB+</option>
+                      <option value="AB-" {% if donor.blood_group.blood_group_name == 'AB-' %}selected{% endif %}>AB-</option>
+                    </select>
+                  </div>
+                  <div class="field-error"></div>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="donor-weight">Weight (kg)</label>
+                  <div class="input-shell">
+                    <i class="fa-solid fa-weight-scale"></i>
+                    <input id="donor-weight" name="weight" type="number" value="{{ donor.weight|default:'' }}" required />
+                  </div>
+                  <div class="field-error"></div>
+                </div>
+
+                <div class="field-group" style="grid-column: 1 / -1;">
+                  <label class="field-label" for="donor-diseases">Diseases (comma-separated)</label>
+                  <div class="input-shell">
+                    <i class="fa-solid fa-virus"></i>
+                    <input id="donor-diseases" name="diseases" type="text" value="{% for d in donor.diseases.all %}{{ d.disease_name }}{% if not forloop.last %}, {% endif %}{% endfor %}" placeholder="e.g. Malaria, Flu" />
+                  </div>
+                  <div class="field-error"></div>
+                </div>
+
+                <div class="field-group" style="grid-column: 1 / -1;">
+                  <label class="field-label" for="donor-allergies">Allergies (comma-separated)</label>
+                  <div class="input-shell">
+                    <i class="fa-solid fa-hand-dots"></i>
+                    <input id="donor-allergies" name="allergies" type="text" value="{% for a in donor.allergies.all %}{{ a.allergy_name }}{% if not forloop.last %}, {% endif %}{% endfor %}" placeholder="e.g. Penicillin, Peanuts" />
+                  </div>
+                  <div class="field-error"></div>
+                </div>
+
+                <div class="field-group" style="grid-column: 1 / -1;">
+                  <label class="field-label" for="donor-chronic">Chronic Conditions (comma-separated)</label>
+                  <div class="input-shell">
+                    <i class="fa-solid fa-heart-pulse"></i>
+                    <input id="donor-chronic" name="chronic_conditions" type="text" value="{% for c in donor.chronic_conditions.all %}{{ c.condition_name }}{% if not forloop.last %}, {% endif %}{% endfor %}" placeholder="e.g. Diabetes, Hypertension" />
+                  </div>
+                  <div class="field-error"></div>
+                </div>
+
+                <div class="field-group" style="grid-column: 1 / -1;">
+                  <label class="field-label" for="donor-notes">Health notes</label>
+                  <div class="input-shell">
+                    <i class="fa-solid fa-notes-medical"></i>
+                    <textarea id="donor-notes" name="notes" required>{{ donor.health_status|default:'' }}</textarea>
+                  </div>
+                  <div class="field-error"></div>
+                </div>
+
+                <div class="button-row" style="grid-column: 1 / -1;">
+                  <button class="btn btn-primary" type="submit">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                    Save profile
+                  </button>
+                  <a class="btn btn-secondary" href="{% url 'donor:dashboard' %}">Back to dashboard</a>
+                </div>
+              </form>
+            </article>
+          </section>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>

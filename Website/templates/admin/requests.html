@@ -1,0 +1,213 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Emergency Requests | LifeDrop — Every Drop Gives Hope.</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+    <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/lifedrop-enhancements.css' %}" />
+    <script defer src="{% static 'js/app.js' %}"></script>
+    <script>
+      (function() {
+        if (localStorage.getItem("theme") === "light") {
+          document.documentElement.classList.add("light-theme");
+        }
+      })();
+    </script>
+      
+  </head>
+  <body
+    class="dashboard-page"
+    data-root="/"
+    data-role="admin"
+    data-page="admin-requests"
+    data-page-title="Emergency Request Queue"
+    data-page-description="Review pending, approved, fulfilled, and urgent blood requests."
+  >
+    <div class="dashboard-shell">
+      <aside class="sidebar" data-dashboard-sidebar></aside>
+
+      <div class="dashboard-main">
+        <div data-dashboard-topbar></div>
+
+        <main class="dashboard-content">
+          <section class="stats-grid four" style="margin-bottom: 1.5rem;">
+            <article class="stat-card fade-up">
+              <i class="fa-solid fa-hourglass-half"></i>
+              <strong>{{ pending_count }}</strong>
+              <span>Pending requests</span>
+            </article>
+            <article class="stat-card fade-up delay-1">
+              <i class="fa-solid fa-triangle-exclamation"></i>
+              <strong>{{ urgent_count }}</strong>
+              <span>Urgent pending</span>
+            </article>
+            <article class="stat-card fade-up delay-2">
+              <i class="fa-solid fa-circle-check"></i>
+              <strong>{{ fulfilled_count }}</strong>
+              <span>Fulfilled requests</span>
+            </article>
+            <article class="stat-card fade-up delay-3">
+              <i class="fa-solid fa-ban"></i>
+              <strong>{{ canceled_count }}</strong>
+              <span>Canceled requests</span>
+            </article>
+          </section>
+
+          <section class="panel fade-up">
+            {% if messages %}
+              {% for message in messages %}
+                <div class="status-badge {% if message.tags == 'error' %}danger{% else %}success{% endif %}" style="margin-bottom: 1rem; padding: 0.75rem; justify-content: center;">
+                  <i class="fa-solid {% if message.tags == 'error' %}fa-triangle-exclamation{% else %}fa-circle-check{% endif %}"></i> {{ message }}
+                </div>
+              {% endfor %}
+            {% endif %}
+            <div class="panel-head">
+              <div>
+                <span class="eyebrow"><i class="fa-solid fa-ambulance"></i> Emergency desk</span>
+                <h2>Request status cards with urgency-first visual treatment</h2>
+                <p>Use filters to focus on pending review, urgent cases, or already fulfilled blood requests.</p>
+              </div>
+              <div class="field-group" style="min-width: 220px;">
+                <label class="field-label" for="request-status-filter">Filter requests</label>
+                <div class="input-shell">
+                  <i class="fa-solid fa-filter"></i>
+                  <select id="request-status-filter" data-status-filter data-target=".request-filter-item">
+                    <option value="all">All requests</option>
+                    <option value="urgent">Urgent</option>
+                    <option value="pending">Pending</option>
+                    <option value="fulfilled">Fulfilled</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="request-grid">
+              {% if blood_requests %}
+                {% for request in blood_requests %}
+                  <article class="request-card request-filter-item fade-up" data-status="{% if request.urgency_level == 'high' %}urgent{% else %}{{ request.status }}{% endif %}">
+                    <div class="request-icon"><i class="fa-solid fa-truck-medical"></i></div>
+                    <div>
+                      {% if request.urgency_level == 'high' %}
+                        <span class="status-badge danger"><i class="fa-solid fa-bell"></i> High urgency</span>
+                      {% elif request.status == 'fulfilled' %}
+                        <span class="status-badge success"><i class="fa-solid fa-handshake-angle"></i> Fulfilled</span>
+                      {% else %}
+                        <span class="status-badge warning"><i class="fa-solid fa-hourglass-half"></i> {{ request.get_status_display }}</span>
+                      {% endif %}
+                      <h3>Request #{{ request.request_id }} - {{ request.blood_group.blood_group_name }}</h3>
+                      <div class="request-meta">
+                        <span><i class="fa-solid fa-heart-pulse"></i> {{ request.get_urgency_level_display }} priority</span>
+                        <span><i class="fa-solid fa-location-dot"></i> {{ request.city.city_name }}</span>
+                        <span><i class="fa-solid fa-calendar"></i> {{ request.request_date|date:"M d, Y" }}</span>
+                        {% if request.message %}
+                          <span><i class="fa-solid fa-note-sticky"></i> {{ request.message|truncatechars:80 }}</span>
+                        {% endif %}
+                      </div>
+                      <div class="button-row">
+                        <button class="btn btn-primary btn-small" type="button" data-modal-open="request-modal">View details</button>
+                      </div>
+                      <details style="margin-top: 1rem;">
+                        <summary style="cursor: pointer; font-weight: 700;">Update request</summary>
+                        <form class="form-grid two" method="POST" style="margin-top: 1rem;">
+                          {% csrf_token %}
+                          <input type="hidden" name="action" value="update" />
+                          <input type="hidden" name="request_id" value="{{ request.request_id }}" />
+                          <div class="field-group">
+                            <label class="field-label">Blood group</label>
+                            <div class="input-shell">
+                              <select name="blood_group" required>
+                                {% for group in blood_groups %}
+                                  <option value="{{ group.blood_group_id }}" {% if group.blood_group_id == request.blood_group_id %}selected{% endif %}>{{ group.blood_group_name }}</option>
+                                {% endfor %}
+                              </select>
+                            </div>
+                          </div>
+                          <div class="field-group">
+                            <label class="field-label">City</label>
+                            <div class="input-shell"><input name="city" value="{{ request.city.city_name }}" required /></div>
+                          </div>
+                          <div class="field-group">
+                            <label class="field-label">Urgency</label>
+                            <div class="input-shell">
+                              <select name="urgency_level" required>
+                                <option value="high" {% if request.urgency_level == 'high' %}selected{% endif %}>High</option>
+                                <option value="medium" {% if request.urgency_level == 'medium' %}selected{% endif %}>Medium</option>
+                                <option value="low" {% if request.urgency_level == 'low' %}selected{% endif %}>Low</option>
+                              </select>
+                            </div>
+                          </div>
+                          <div class="field-group">
+                            <label class="field-label">Status</label>
+                            <div class="input-shell">
+                              <select name="status" required>
+                                <option value="pending" {% if request.status == 'pending' %}selected{% endif %}>Pending</option>
+                                <option value="fulfilled" {% if request.status == 'fulfilled' %}selected{% endif %}>Fulfilled</option>
+                                <option value="canceled" {% if request.status == 'canceled' %}selected{% endif %}>Canceled</option>
+                              </select>
+                            </div>
+                          </div>
+                          <div class="field-group" style="grid-column: 1 / -1;">
+                            <label class="field-label">Message</label>
+                            <div class="input-shell"><textarea name="message">{{ request.message|default:'' }}</textarea></div>
+                          </div>
+                          <div class="button-row" style="grid-column: 1 / -1;">
+                            <button class="btn btn-primary btn-small" type="submit">Save</button>
+                          </div>
+                        </form>
+                        <form method="POST" style="margin-top: 0.75rem;">
+                          {% csrf_token %}
+                          <input type="hidden" name="action" value="delete" />
+                          <input type="hidden" name="request_id" value="{{ request.request_id }}" />
+                          <button class="btn btn-secondary btn-small" type="submit" onclick="return confirm('Delete this blood request?')">
+                            <i class="fa-solid fa-trash"></i> Delete
+                          </button>
+                        </form>
+                      </details>
+                    </div>
+                  </article>
+                {% endfor %}
+              {% else %}
+                <div class="empty-state compact-empty">
+                  <i class="fa-solid fa-database"></i>
+                  <h3>No requests found</h3>
+                </div>
+              {% endif %}
+            </div>
+          </section>
+
+          <section class="panel empty-state fade-up" style="margin-top: 1.5rem;">
+            <i class="fa-solid fa-folder-open"></i>
+            <h3>No archived requests in this view</h3>
+            <p class="muted">Use this slot for empty-state messaging when a status filter returns no rows.</p>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <div class="modal" id="request-modal">
+      <div class="modal-panel">
+        <div class="stack-between">
+          <div>
+            <h2 style="margin: 0 0 0.35rem; font-family: 'Sora', sans-serif;">Emergency request detail</h2>
+            <p class="muted">Review patient context, donor matching notes, and approval decisions from this panel.</p>
+          </div>
+          <button class="modal-close" type="button" data-modal-close><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <ul class="bullet-list" style="margin-top: 1rem;">
+          <li><i class="fa-solid fa-check"></i> Show request timeline, assigned donors, and bank coordination</li>
+          <li><i class="fa-solid fa-check"></i> Approve or reject requests with status updates</li>
+          <li><i class="fa-solid fa-check"></i> Trigger emergency SMS or in-app notifications</li>
+        </ul>
+      </div>
+    </div>
+  </body>
+</html>
+
+
+
+
+
+

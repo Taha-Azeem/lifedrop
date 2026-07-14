@@ -1,0 +1,305 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Register | LifeDrop — Every Drop Gives Hope.</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+    <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/lifedrop-enhancements.css' %}" />
+    <script defer src="{% static 'js/app.js' %}"></script>
+    <script>
+      (function() {
+        if (localStorage.getItem("theme") === "light") {
+          document.documentElement.classList.add("light-theme");
+        }
+      })();
+    </script>
+  </head>
+  <body data-root="/" data-page="register" data-user-authenticated="{% if lifedrop_is_authenticated %}true{% else %}false{% endif %}" data-user-name="{{ lifedrop_user_name|default:'' }}" data-user-role="{{ lifedrop_user_role|default:'' }}">
+    <div id="vanta-bg" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -2;"></div>
+    <div data-public-nav></div>
+
+    <main class="auth-page">
+      <div class="container auth-shell">
+        <section class="auth-card fade-up">
+          <div class="auth-copy">
+            <span class="eyebrow"><i class="fa-solid fa-user-plus"></i> Create your account</span>
+            <h1>Create a donor or finder account.</h1>
+            <p class="lead">
+              Choose your role and LifeDrop will only ask for the details needed for that account type.
+            </p>
+          </div>
+
+          {% if error %}
+          <div class="status-badge danger" style="margin-bottom: 1rem; width: 100%; justify-content: center; padding: 0.75rem; grid-column: 1 / -1;">
+            <i class="fa-solid fa-triangle-exclamation"></i> {{ error }}
+          </div>
+          {% endif %}
+          <form class="form-grid two" method="POST" data-validate>
+            {% csrf_token %}
+            <div class="field-group">
+              <label class="field-label" for="register-name">Full name</label>
+              <div class="input-shell">
+                <i class="fa-solid fa-user"></i>
+                <input id="register-name" type="text" name="name" placeholder="New donor" required />
+              </div>
+              <div class="field-error"></div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="register-email">Email address</label>
+              <div class="input-shell">
+                <i class="fa-solid fa-envelope"></i>
+                <input id="register-email" type="email" name="email" placeholder="you@example.com" required />
+              </div>
+              <div class="field-error"></div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="register-phone">Phone number</label>
+              <div class="input-shell">
+                <i class="fa-solid fa-phone"></i>
+                <input id="register-phone" type="tel" name="phone" placeholder="+92 300 1234567" required />
+              </div>
+              <div class="field-error"></div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="register-role">Role</label>
+              <div class="input-shell">
+                <i class="fa-solid fa-user-tag"></i>
+                <select id="register-role" name="role" required>
+                  <option value="">Select a role</option>
+                  <option value="donor">Donor</option>
+                  <option value="finder">Finder</option>
+                </select>
+              </div>
+              <div class="field-error"></div>
+            </div>
+
+            <div class="field-group" data-role-field="donor">
+              <label class="field-label" for="register-gender">Gender</label>
+              <div class="input-shell">
+                <i class="fa-solid fa-venus-mars"></i>
+                <select id="register-gender" name="gender">
+                  <option value="">Prefer not to say</option>
+                  <option value="M">Male</option>
+                  <option value="F">Female</option>
+                  <option value="O">Other</option>
+                </select>
+              </div>
+              <div class="field-error"></div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="register-dob">Date of birth</label>
+              <div class="input-shell">
+                <i class="fa-solid fa-calendar-days"></i>
+                <input id="register-dob" type="date" name="date_of_birth" />
+              </div>
+              <div class="field-error"></div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="register-group">Blood group</label>
+              <div class="input-shell">
+                <i class="fa-solid fa-droplet"></i>
+                <select id="register-group" name="bloodGroup" data-required-for="donor">
+                  <option value="">Choose blood group</option>
+                  <option value="A+">A+</option>
+                  <option value="A-">A-</option>
+                  <option value="B+">B+</option>
+                  <option value="B-">B-</option>
+                  <option value="O+">O+</option>
+                  <option value="O-">O-</option>
+                  <option value="AB+">AB+</option>
+                  <option value="AB-">AB-</option>
+                </select>
+              </div>
+              <div class="field-error"></div>
+            </div>
+
+            <div class="field-group" data-role-field="donor finder">
+              <label class="field-label" for="register-city">City</label>
+              <div class="input-shell">
+                <i class="fa-solid fa-location-dot"></i>
+                <input id="register-city" type="text" name="city" placeholder="Karachi" data-required-for="donor finder" />
+              </div>
+              <div class="field-error"></div>
+            </div>
+
+            <div class="field-group" style="grid-column: 1 / -1;" data-role-field="donor finder">
+              <label class="field-label" for="register-address">Address</label>
+              <div class="input-shell">
+                <i class="fa-solid fa-map-pin"></i>
+                <input id="register-address" type="text" name="address" placeholder="Street, area, or locality" />
+              </div>
+              <div class="field-error"></div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="register-password">Password</label>
+              <div class="input-shell">
+                <i class="fa-solid fa-lock"></i>
+                <input
+                  id="register-password"
+                  type="password"
+                  name="password"
+                  placeholder="Minimum 8 characters"
+                  required
+                  data-minlength="8"
+                />
+              </div>
+              <div class="field-error"></div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="register-confirm-password">Confirm password</label>
+              <div class="input-shell">
+                <i class="fa-solid fa-lock-open"></i>
+                <input
+                  id="register-confirm-password"
+                  type="password"
+                  name="confirmPassword"
+                  placeholder="Re-enter password"
+                  required
+                  data-match="#register-password"
+                />
+              </div>
+              <div class="field-error"></div>
+            </div>
+
+            <div class="field-group" data-role-field="finder">
+              <label class="field-label" for="register-emergency-name">Emergency contact name</label>
+              <div class="input-shell">
+                <i class="fa-solid fa-user-nurse"></i>
+                <input id="register-emergency-name" type="text" name="emergency_contact_name" placeholder="Family member or coordinator" data-required-for="finder" />
+              </div>
+              <div class="field-error"></div>
+            </div>
+
+            <div class="field-group" data-role-field="finder">
+              <label class="field-label" for="register-emergency-phone">Emergency contact phone</label>
+              <div class="input-shell">
+                <i class="fa-solid fa-phone-volume"></i>
+                <input id="register-emergency-phone" type="tel" name="emergency_contact_phone" placeholder="+92 300 7654321" data-required-for="finder" />
+              </div>
+              <div class="field-error"></div>
+            </div>
+
+            <div class="field-group" data-role-field="donor">
+              <label class="field-label" for="register-weight">Weight (kg)</label>
+              <div class="input-shell">
+                <i class="fa-solid fa-weight-scale"></i>
+                <input id="register-weight" type="number" name="weight" placeholder="e.g. 70" data-required-for="donor" step="0.1" />
+              </div>
+              <div class="field-error"></div>
+            </div>
+
+            <div class="field-group" data-role-field="donor">
+              <label class="field-label" for="register-diseases">Diseases (comma-separated)</label>
+              <div class="input-shell">
+                <i class="fa-solid fa-virus"></i>
+                <input id="register-diseases" type="text" name="diseases" placeholder="e.g. Malaria, Flu (optional)" />
+              </div>
+              <div class="field-error"></div>
+            </div>
+
+            <div class="field-group" data-role-field="donor">
+              <label class="field-label" for="register-allergies">Allergies (comma-separated)</label>
+              <div class="input-shell">
+                <i class="fa-solid fa-hand-dots"></i>
+                <input id="register-allergies" type="text" name="allergies" placeholder="e.g. Penicillin, Peanuts (optional)" />
+              </div>
+              <div class="field-error"></div>
+            </div>
+
+            <div class="field-group" data-role-field="donor">
+              <label class="field-label" for="register-chronic">Chronic Conditions (comma-separated)</label>
+              <div class="input-shell">
+                <i class="fa-solid fa-heart-pulse"></i>
+                <input id="register-chronic" type="text" name="chronic_conditions" placeholder="e.g. Diabetes, Hypertension (optional)" />
+              </div>
+              <div class="field-error"></div>
+            </div>
+
+            <div class="field-group" style="grid-column: 1 / -1;" data-role-field="donor finder">
+              <label class="field-label" for="register-notes">Health notes or request purpose</label>
+              <div class="input-shell">
+                <i class="fa-solid fa-notes-medical"></i>
+                <textarea
+                  id="register-notes"
+                  name="notes"
+                  placeholder="Donors can add health notes. Finders can add the request purpose."
+                ></textarea>
+              </div>
+              <div class="field-error"></div>
+            </div>
+
+            <div class="button-row" style="grid-column: 1 / -1;">
+              <button class="btn btn-primary" type="submit">
+                <i class="fa-solid fa-heart-pulse"></i>
+                Create Account
+              </button>
+              <a class="btn btn-secondary" href="{% url 'login' %}">Already have an account?</a>
+            </div>
+          </form>
+        </section>
+
+        <aside class="auth-media fade-up delay-1">
+          <img
+            src="https://images.unsplash.com/photo-1579154204601-01588f351e67?auto=format&fit=crop&w=1200&q=80"
+            alt="Volunteer donor being welcomed at a hospital"
+          />
+          <div class="media-overlay">
+            <span class="status-badge warning"><i class="fa-solid fa-hand-holding-heart"></i> Donor and finder onboarding</span>
+            <h3>Every registration screen should feel guided and trustworthy.</h3>
+            <p>
+              Icon-based inputs, warm medical visuals, and structured spacing help new users complete forms with less
+              hesitation.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <div data-site-footer></div>
+    <script>
+      // Initialize Vanta NET background — skip in light mode
+      document.addEventListener("DOMContentLoaded", function() {
+        const isLight = document.documentElement.classList.contains("light-theme");
+        if (isLight) return;
+        const checkVanta = setInterval(() => {
+          if (window.VANTA && window.VANTA.NET) {
+            clearInterval(checkVanta);
+            if (window.vantaEffect) window.vantaEffect.destroy();
+            window.vantaEffect = window.VANTA.NET({
+              el: "#vanta-bg",
+              mouseControls: true,
+              touchControls: true,
+              gyroControls: false,
+              minHeight: 200.00,
+              minWidth: 200.00,
+              scale: 1.00,
+              scaleMobile: 1.00,
+              color: 0xff0000,
+              backgroundColor: 0x050505,
+              backgroundAlpha: 1.0,
+              points: 12.00,
+              maxDistance: 22.00,
+              spacing: 18.00
+            });
+          }
+        }, 100);
+      });
+    </script>
+  </body>
+</html>
+
+
+
+
+
+

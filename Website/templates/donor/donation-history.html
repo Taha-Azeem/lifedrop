@@ -1,0 +1,133 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Donation History | LifeDrop — Every Drop Gives Hope.</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+    <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/lifedrop-enhancements.css' %}" />
+    <script defer src="{% static 'js/app.js' %}"></script>
+    <script>
+      (function() {
+        if (localStorage.getItem("theme") === "light") {
+          document.documentElement.classList.add("light-theme");
+        }
+      })();
+    </script>
+      
+  </head>
+  <body
+    class="dashboard-page"
+    data-root="/"
+    data-role="donor"
+    data-page="donor-history"
+    data-page-title="Donation History"
+    data-page-description="Review completed donations, milestones, and your next recommended appointment."
+  >
+    <div class="dashboard-shell">
+      <aside class="sidebar" data-dashboard-sidebar></aside>
+
+      <div class="dashboard-main">
+        <div data-dashboard-topbar></div>
+
+        <main class="dashboard-content">
+          <section class="stats-grid four">
+            <article class="stat-card fade-up">
+              <i class="fa-solid fa-hand-holding-droplet"></i>
+              <strong>{{ donor.donation_count|default:"0" }}</strong>
+              <span>Total donations</span>
+            </article>
+            <article class="stat-card fade-up delay-1">
+              <i class="fa-solid fa-calendar-heart"></i>
+              <strong>{{ donor.last_donation_date|date:"M d, Y"|default:"N/A" }}</strong>
+              <span>Last donation date</span>
+            </article>
+            <article class="stat-card fade-up delay-2">
+              <i class="fa-solid fa-trophy"></i>
+              <strong>Gold</strong>
+              <span>Donor milestone badge</span>
+            </article>
+            <article class="stat-card fade-up delay-3">
+              <i class="fa-solid fa-bed-pulse"></i>
+              <strong>{{ donor.donation_count|default:"0" }}</strong>
+              <span>Estimated lives impacted</span>
+            </article>
+          </section>
+
+          <section class="panel fade-up">
+            <div class="panel-head">
+              <div>
+                <span class="eyebrow"><i class="fa-solid fa-clock-rotate-left"></i> Donation log</span>
+                <h2>Your blood donation history</h2>
+                <p>Review your recorded donation dates, centers, quantities, and donation type.</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Blood bank</th>
+                    <th>Donation type</th>
+                    <th>Units</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                    {% if donations %}
+                      {% for donation in donations %}
+                        <tr>
+                          <td>{{ donation.donation_date|date:"M d, Y" }}</td>
+                          <td>{{ donation.blood_bank.blood_bank_name }}</td>
+                          <td>{{ donation.donation_type|default:"Whole blood" }}</td>
+                          <td>{{ donation.donation_quantity|default:"N/A" }}</td>
+                          <td><span class="badge badge-success">Recorded</span></td>
+                        </tr>
+                      {% endfor %}
+                    {% else %}
+                      <tr>
+                        <td colspan="5">
+                          <div class="empty-state compact-empty">
+                            <i class="fa-solid fa-database"></i>
+                            <h3>No donation records found</h3>
+                          </div>
+                        </td>
+                      </tr>
+                    {% endif %}
+                  </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="dashboard-grid two" style="margin-top: 1.5rem;">
+            <article class="panel fade-up">
+              <div class="panel-head">
+                <div>
+                  <h2>Milestone progress</h2>
+                  <p>You are one donation away from your platinum donor recognition tier.</p>
+                </div>
+                <span class="chip"><i class="fa-solid fa-award"></i> Gold tier</span>
+              </div>
+              <div class="stock-meter"><span style="width: 84%;"></span></div>
+              <p class="muted" style="margin-top: 1rem;">Progress is based on the selected donor record.</p>
+            </article>
+
+            <article class="panel empty-state fade-up delay-1">
+              <i class="fa-solid fa-calendar-plus"></i>
+              <h3>No upcoming appointment booked</h3>
+              <p class="muted">Schedule eligibility can be added once appointment data is available.</p>
+            </article>
+          </section>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>
+
+
+
+
+
+

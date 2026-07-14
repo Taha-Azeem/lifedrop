@@ -1,0 +1,208 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Blood Banks | LifeDrop — Every Drop Gives Hope.</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+    <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/lifedrop-enhancements.css' %}" />
+    <script defer src="{% static 'js/app.js' %}"></script>
+    <script>
+      (function() {
+        if (localStorage.getItem("theme") === "light") {
+          document.documentElement.classList.add("light-theme");
+        }
+      })();
+    </script>
+      
+  </head>
+  <body
+    class="dashboard-page"
+    data-root="/"
+    data-role="admin"
+    data-page="admin-banks"
+    data-page-title="Blood Bank Network"
+    data-page-description="Visualize branches, location coverage, and operational readiness."
+  >
+    <div class="dashboard-shell">
+      <aside class="sidebar" data-dashboard-sidebar></aside>
+
+      <div class="dashboard-main">
+        <div data-dashboard-topbar></div>
+
+        <main class="dashboard-content">
+          <section class="panel fade-up">
+            {% if messages %}
+              {% for message in messages %}
+                <div class="status-badge {% if message.tags == 'error' %}danger{% else %}success{% endif %}" style="margin-bottom: 1rem; padding: 0.75rem; justify-content: center;">
+                  <i class="fa-solid {% if message.tags == 'error' %}fa-triangle-exclamation{% else %}fa-circle-check{% endif %}"></i> {{ message }}
+                </div>
+              {% endfor %}
+            {% endif %}
+            <div class="panel-head">
+              <div>
+                <span class="eyebrow"><i class="fa-solid fa-hospital"></i> Branch visibility</span>
+                <h2>Hospital and blood bank cards with operational context</h2>
+                <p>Review connected blood bank branches, contacts, and city coverage.</p>
+              </div>
+              <div class="field-group" style="min-width: 220px;">
+                <label class="field-label" for="bank-status-filter">Filter by branch status</label>
+                <div class="input-shell">
+                  <i class="fa-solid fa-sliders"></i>
+                  <select id="bank-status-filter" data-status-filter data-target=".bank-filter-item">
+                    <option value="all">All branches</option>
+                    <option value="active">Active</option>
+                    <option value="watch">Watch list</option>
+                    <option value="maintenance">Maintenance</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <details class="panel" style="margin-bottom: 1.25rem;">
+              <summary style="cursor: pointer; font-weight: 700;">Add blood bank</summary>
+              <form class="form-grid two" method="POST" style="margin-top: 1rem;">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="create" />
+                <div class="field-group">
+                  <label class="field-label">Name</label>
+                  <div class="input-shell"><i class="fa-solid fa-hospital"></i><input name="blood_bank_name" required /></div>
+                </div>
+                <div class="field-group">
+                  <label class="field-label">City</label>
+                  <div class="input-shell"><i class="fa-solid fa-location-dot"></i><input name="city" required /></div>
+                </div>
+                <div class="field-group" style="grid-column: 1 / -1;">
+                  <label class="field-label">Address</label>
+                  <div class="input-shell"><i class="fa-solid fa-map-pin"></i><input name="address" /></div>
+                </div>
+                <div class="field-group">
+                  <label class="field-label">Contact</label>
+                  <div class="input-shell"><i class="fa-solid fa-phone"></i><input name="contact_number" /></div>
+                </div>
+                <div class="field-group">
+                  <label class="field-label">Email</label>
+                  <div class="input-shell"><i class="fa-solid fa-envelope"></i><input type="email" name="email" /></div>
+                </div>
+                <div class="field-group">
+                  <label class="field-label">Manager</label>
+                  <div class="input-shell"><i class="fa-solid fa-user-doctor"></i><input name="manager_name" /></div>
+                </div>
+                <div class="field-group">
+                  <label class="field-label">Opening hours</label>
+                  <div class="input-shell"><i class="fa-solid fa-clock"></i><input name="opening_hours" /></div>
+                </div>
+                <div class="field-group">
+                  <label class="field-label">Storage capacity</label>
+                  <div class="input-shell"><i class="fa-solid fa-boxes-stacked"></i><input type="number" min="0" name="blood_storage_capacity" /></div>
+                </div>
+                <div class="button-row" style="grid-column: 1 / -1;">
+                  <button class="btn btn-primary" type="submit"><i class="fa-solid fa-plus"></i> Add bank</button>
+                </div>
+              </form>
+            </details>
+
+            <div class="card-grid three">
+              {% if blood_banks %}
+                {% for bank in blood_banks %}
+                  <article class="bank-card fade-up">
+                    <div class="bank-card-copy">
+                      <h3>{{ bank.blood_bank_name }}</h3>
+                      <div class="bank-meta">
+                        <span><i class="fa-solid fa-location-dot"></i> {{ bank.city.city_name }}</span>
+                        <span><i class="fa-solid fa-user-doctor"></i> {{ bank.manager_name|default:"Manager TBD" }}</span>
+                        <span><i class="fa-solid fa-phone"></i> {{ bank.contact_number|default:"N/A" }}</span>
+                        <span><i class="fa-solid fa-boxes-stacked"></i> Capacity: {{ bank.blood_storage_capacity|default:"N/A" }}</span>
+                      </div>
+                      <div class="button-row" style="margin-top: 0.75rem;">
+                        <a class="btn btn-secondary btn-small" href="{% url 'blood_bank:stock' %}?blood_bank={{ bank.blood_bank_id }}">View stock</a>
+                      </div>
+                      <details style="margin-top: 1rem;">
+                        <summary style="cursor: pointer; font-weight: 700;">Update details</summary>
+                        <form class="form-grid two" method="POST" style="margin-top: 1rem;">
+                          {% csrf_token %}
+                          <input type="hidden" name="action" value="update" />
+                          <input type="hidden" name="bank_id" value="{{ bank.blood_bank_id }}" />
+                          <div class="field-group">
+                            <label class="field-label">Name</label>
+                            <div class="input-shell"><input name="blood_bank_name" value="{{ bank.blood_bank_name }}" required /></div>
+                          </div>
+                          <div class="field-group">
+                            <label class="field-label">City</label>
+                            <div class="input-shell"><input name="city" value="{{ bank.city.city_name }}" required /></div>
+                          </div>
+                          <div class="field-group" style="grid-column: 1 / -1;">
+                            <label class="field-label">Address</label>
+                            <div class="input-shell"><input name="address" value="{{ bank.address|default:'' }}" /></div>
+                          </div>
+                          <div class="field-group">
+                            <label class="field-label">Contact</label>
+                            <div class="input-shell"><input name="contact_number" value="{{ bank.contact_number|default:'' }}" /></div>
+                          </div>
+                          <div class="field-group">
+                            <label class="field-label">Email</label>
+                            <div class="input-shell"><input type="email" name="email" value="{{ bank.email|default:'' }}" /></div>
+                          </div>
+                          <div class="field-group">
+                            <label class="field-label">Manager</label>
+                            <div class="input-shell"><input name="manager_name" value="{{ bank.manager_name|default:'' }}" /></div>
+                          </div>
+                          <div class="field-group">
+                            <label class="field-label">Opening hours</label>
+                            <div class="input-shell"><input name="opening_hours" value="{{ bank.opening_hours|default:'' }}" /></div>
+                          </div>
+                          <div class="field-group">
+                            <label class="field-label">Capacity</label>
+                            <div class="input-shell"><input type="number" min="0" name="blood_storage_capacity" value="{{ bank.blood_storage_capacity|default:'' }}" /></div>
+                          </div>
+                          <div class="button-row" style="grid-column: 1 / -1;">
+                            <button class="btn btn-primary btn-small" type="submit">Save</button>
+                          </div>
+                        </form>
+                        <form method="POST" style="margin-top: 0.75rem;">
+                          {% csrf_token %}
+                          <input type="hidden" name="action" value="delete" />
+                          <input type="hidden" name="bank_id" value="{{ bank.blood_bank_id }}" />
+                          <button class="btn btn-secondary btn-small" type="submit" onclick="return confirm('Delete this blood bank and its stock rows?')">
+                            <i class="fa-solid fa-trash"></i> Delete
+                          </button>
+                        </form>
+                      </details>
+                    </div>
+                  </article>
+                {% endfor %}
+              {% else %}
+                <div style="grid-column: 1 / -1;">
+                  <div class="empty-state compact-empty">
+                    <i class="fa-solid fa-hospital"></i>
+                    <h3>No blood banks found</h3>
+                  </div>
+                </div>
+              {% endif %}
+            </div>
+
+            {% if blood_banks.paginator.num_pages > 1 %}
+              <div class="pagination-controls" style="margin-top: 2rem; display: flex; justify-content: center; gap: 1rem;">
+                {% if page_obj.has_previous %}
+                  <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-small">Previous</a>
+                {% endif %}
+                <span class="page-info">Page {{ page_obj.number }} of {{ paginator.num_pages }}</span>
+                {% if page_obj.has_next %}
+                  <a href="?page={{ page_obj.next_page_number }}" class="btn btn-small">Next</a>
+                {% endif %}
+              </div>
+            {% endif %}
+          </section>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>
+
+
+
+
+
+

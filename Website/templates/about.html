@@ -1,0 +1,200 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>About | LifeDrop — Every Drop Gives Hope.</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+    <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/lifedrop-enhancements.css' %}" />
+    <script defer src="{% static 'js/app.js' %}"></script>
+    <script>
+      (function() {
+        if (localStorage.getItem("theme") === "light") {
+          document.documentElement.classList.add("light-theme");
+        }
+      })();
+    </script>
+  </head>
+  <body data-root="/" data-page="about" data-user-authenticated="{% if lifedrop_is_authenticated %}true{% else %}false{% endif %}" data-user-name="{{ lifedrop_user_name|default:'' }}" data-user-role="{{ lifedrop_user_role|default:'' }}">
+    <div id="vanta-bg" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -2;"></div>
+    <div data-public-nav></div>
+
+    <main>
+      <section class="section">
+        <div class="container about-grid">
+          <div class="fade-up">
+            <span class="eyebrow"><i class="fa-solid fa-circle-info"></i> About the system</span>
+            <h1 style="font-family: 'Sora', sans-serif; margin: 0 0 1rem;">A modern frontend for the full blood care journey.</h1>
+            <p class="lead">
+              LifeDrop is designed around how blood banks, donors, and finders actually work: triage fast, verify
+              data, visualize urgency, and keep the system calm under pressure.
+            </p>
+            <ul class="feature-list">
+              <li><i class="fa-solid fa-check"></i> Admin tools for donor records, blood inventory, hospital branches, and requests</li>
+              <li><i class="fa-solid fa-check"></i> Donor tools for profile management, health notes, availability, and donation history</li>
+              <li><i class="fa-solid fa-check"></i> Finder tools for emergency request creation, tracking, and quick donor search</li>
+            </ul>
+          </div>
+          <div class="about-media fade-up delay-1">
+            <img
+              src="https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=1200&q=80"
+              alt="Doctors in a modern hospital corridor"
+            />
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-muted">
+        <div class="container">
+          <div class="section-heading">
+            <span class="eyebrow"><i class="fa-solid fa-heart-pulse"></i> What guides the interface</span>
+            <h2>Professional, reassuring, and operationally sharp</h2>
+            <p>
+              The visual system combines white, warm gray, and deep medical red so urgent states stand out without
+              making everyday management feel stressful.
+            </p>
+          </div>
+
+          <div class="card-grid three">
+            <article class="info-card fade-up">
+              <i class="fa-solid fa-shield-heart"></i>
+              <h3>Trust through clarity</h3>
+              <p>Tables, cards, and timelines are organized to reduce ambiguity around donor eligibility and request status.</p>
+            </article>
+            <article class="info-card fade-up delay-1">
+              <i class="fa-solid fa-notes-medical"></i>
+              <h3>Schema-aware layouts</h3>
+              <p>Each page mirrors likely MySQL entities like `Blood_Stock`, `Blood_Bank`, and `Donation_History`.</p>
+            </article>
+            <article class="info-card fade-up delay-2">
+              <i class="fa-solid fa-mobile-screen-button"></i>
+              <h3>Responsive by default</h3>
+              <p>Public pages, dashboards, filters, tables, and cards adapt cleanly from desktop to smaller screens.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container feature-split">
+          <div class="image-stack fade-up">
+            <div class="image-card">
+              <img
+                src="https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=1200&q=80"
+                alt="Hospital exterior representing blood bank network"
+              />
+            </div>
+            <div class="float-note panel">
+              <strong>Hospital integration view</strong>
+              <p class="muted">Blood bank cards, location icons, and request routing are part of the core experience.</p>
+            </div>
+          </div>
+
+          <div class="fade-up delay-1">
+            <span class="eyebrow"><i class="fa-solid fa-route"></i> Journey design</span>
+            <h2>From public trust to urgent fulfillment</h2>
+            <div class="timeline">
+              <div class="timeline-step is-complete">
+                <div class="timeline-icon"><i class="fa-solid fa-globe"></i></div>
+                <div class="timeline-card">
+                  <strong>Public discovery</strong>
+                  <p>Landing, about, login, and registration establish credibility and guide users into the right role.</p>
+                </div>
+              </div>
+              <div class="timeline-step is-complete">
+                <div class="timeline-icon"><i class="fa-solid fa-user-doctor"></i></div>
+                <div class="timeline-card">
+                  <strong>Operational dashboards</strong>
+                  <p>Admins, donors, and finders each get focused navigation and role-appropriate data displays.</p>
+                </div>
+              </div>
+              <div class="timeline-step is-active">
+                <div class="timeline-icon"><i class="fa-solid fa-signal"></i></div>
+                <div class="timeline-card">
+                  <strong>Urgent request response</strong>
+                  <p>Emergency requests surface with status badges, icons, and image-backed panels for quick triage.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-muted">
+        <div class="container">
+          <div class="section-heading">
+            <span class="eyebrow"><i class="fa-solid fa-hospital-user"></i> Example network</span>
+            <h2>Hospitals and blood banks feel like real institutions in the UI</h2>
+            <p>These cards highlight blood bank locations that support donor matching and request routing.</p>
+          </div>
+
+          <div class="mini-grid three">
+            <article class="hospital-tile fade-up">
+              <img
+                src="https://images.unsplash.com/photo-1538108149393-fbbd81895907?auto=format&fit=crop&w=900&q=80"
+                alt="Clinical team at a medical center"
+              />
+              <h3>Blood bank record</h3>
+              <p class="muted">Strong plasma reserve, trauma routing support, and 24-hour finder escalation coverage.</p>
+            </article>
+            <article class="hospital-tile fade-up delay-1">
+              <img
+                src="https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&w=900&q=80"
+                alt="Blood donation treatment room"
+              />
+              <h3>Blood bank record</h3>
+              <p class="muted">Volunteer-first donor experience with appointment tracking and health screening support.</p>
+            </article>
+            <article class="hospital-tile fade-up delay-2">
+              <img
+                src="https://images.unsplash.com/photo-1628771065518-0d82f1938462?auto=format&fit=crop&w=900&q=80"
+                alt="Emergency room care team"
+              />
+              <h3>Emergency response record</h3>
+              <p class="muted">Optimized for ambulance-linked cases, rapid matching, and blood stock escalation workflows.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div data-site-footer></div>
+    <script>
+      // Initialize Vanta NET background — skip in light mode
+      document.addEventListener("DOMContentLoaded", function() {
+        const isLight = document.documentElement.classList.contains("light-theme");
+        if (isLight) return;
+        const checkVanta = setInterval(() => {
+          if (window.VANTA && window.VANTA.NET) {
+            clearInterval(checkVanta);
+            if (window.vantaEffect) window.vantaEffect.destroy();
+            window.vantaEffect = window.VANTA.NET({
+              el: "#vanta-bg",
+              mouseControls: true,
+              touchControls: true,
+              gyroControls: false,
+              minHeight: 200.00,
+              minWidth: 200.00,
+              scale: 1.00,
+              scaleMobile: 1.00,
+              color: 0xff0000,
+              backgroundColor: 0x050505,
+              backgroundAlpha: 1.0,
+              points: 12.00,
+              maxDistance: 22.00,
+              spacing: 18.00
+            });
+          }
+        }, 100);
+      });
+    </script>
+  </body>
+</html>
+
+
+
+
+
+
